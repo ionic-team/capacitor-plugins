@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [9.0.1](https://github.com/ionic-team/capacitor-plugins/compare/@capacitor/device@9.0.0...@capacitor/device@9.0.1) (2026-11-30)
+
+### Bug Fixes
+
+- update dependencies from beta to GA ([750f96a](https://github.com/ionic-team/capacitor-plugins/commit/750f96a11ac6cec97e9e68676e5dc2d1e8329abe))
+
 # [9.0.0](https://github.com/ionic-team/capacitor-plugins/compare/@capacitor/device@9.0.0-alpha.2...@capacitor/device@9.0.0) (2026-11-30)
 
 ### Bug Fixes
