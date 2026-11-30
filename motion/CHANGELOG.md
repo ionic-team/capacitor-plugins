@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [9.0.2](https://github.com/ionic-team/capacitor-plugins/compare/@capacitor/motion@9.0.1...@capacitor/motion@9.0.2) (2026-11-30)
+
+### Bug Fixes
+
+- remove next from GA release ([29eff11](https://github.com/ionic-team/capacitor-plugins/commit/29eff1168453877807b78daa3cd60580d8b9d6a6))
+
 ## [9.0.1](https://github.com/ionic-team/capacitor-plugins/compare/@capacitor/motion@9.0.0...@capacitor/motion@9.0.1) (2026-11-30)
 
 ### Bug Fixes
