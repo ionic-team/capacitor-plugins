@@ -39,10 +39,10 @@
     "prepublishOnly": "npm run build"
   },
   "devDependencies": {
-    "@capacitor/android": "next",
-    "@capacitor/core": "next",
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
     "@capacitor/docgen": "^0.3.1",
-    "@capacitor/ios": "next",
+    "@capacitor/ios": "^9.0.0",
     "@ionic/eslint-config": "^0.5.0",
     "@ionic/prettier-config": "^4.0.0",
     "eslint": "^10.0.0",
