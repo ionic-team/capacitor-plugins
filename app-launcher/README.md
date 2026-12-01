@@ -24,7 +24,7 @@ Example:
 ## Install
 
 ```bash
-npm install @capacitor/app-launcher
+npm install @capacitor/app-launcher@latest-8
 npx cap sync
 ```
 
