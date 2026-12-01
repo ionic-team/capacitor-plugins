@@ -7,7 +7,7 @@ On iOS, this uses `SFSafariViewController`.
 ## Install
 
 ```bash
-npm install @capacitor/browser
+npm install @capacitor/browser@latest-8
 npx cap sync
 ```
 
