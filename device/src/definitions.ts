@@ -80,6 +80,11 @@ export interface DeviceInfo {
   /**
    * The manufacturer of the device.
    *
+   * On web, this is the browser vendor from the deprecated
+   * [`navigator.vendor`](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vendor)
+   * property (for example "Google Inc." or "Apple Computer, Inc.", and an empty string in Firefox),
+   * not the manufacturer of the device.
+   *
    * @since 1.0.0
    */
   manufacturer: string;
