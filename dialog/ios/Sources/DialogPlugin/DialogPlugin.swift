@@ -23,9 +23,10 @@ public class DialogPlugin: CAPPlugin, CAPBridgedPlugin {
         let buttonTitle = call.options["buttonTitle"] as? String ?? "OK"
 
         DispatchQueue.main.async { [weak self] in
+            let pendingCall = PendingDialogCall(call: call, dismissedResult: [:])
             let alert = UIAlertController(title: title, message: message, preferredStyle: UIAlertController.Style.alert)
             alert.addAction(UIAlertAction(title: buttonTitle, style: UIAlertAction.Style.default, handler: { (_) in
-                call.resolve()
+                pendingCall.resolve([:])
             }))
             self?.bridge?.viewController?.present(alert, animated: true, completion: nil)
         }
@@ -41,14 +42,16 @@ public class DialogPlugin: CAPPlugin, CAPBridgedPlugin {
         let cancelButtonTitle = call.options["cancelButtonTitle"] as? String ?? "Cancel"
 
         DispatchQueue.main.async { [weak self] in
+            let cancelledResult: PluginCallResultData = [
+                "value": false
+            ]
+            let pendingCall = PendingDialogCall(call: call, dismissedResult: cancelledResult)
             let alert = UIAlertController(title: title, message: message, preferredStyle: UIAlertController.Style.alert)
             alert.addAction(UIAlertAction(title: cancelButtonTitle, style: UIAlertAction.Style.default, handler: { (_) in
-                call.resolve([
-                    "value": false
-                ])
+                pendingCall.resolve(cancelledResult)
             }))
             alert.addAction(UIAlertAction(title: okButtonTitle, style: UIAlertAction.Style.default, handler: { (_) in
-                call.resolve([
+                pendingCall.resolve([
                     "value": true
                 ])
             }))
@@ -68,6 +71,11 @@ public class DialogPlugin: CAPPlugin, CAPBridgedPlugin {
         let inputText = call.options["inputText"] as? String ?? ""
 
         DispatchQueue.main.async { [weak self] in
+            let cancelledResult: PluginCallResultData = [
+                "value": "",
+                "cancelled": true
+            ]
+            let pendingCall = PendingDialogCall(call: call, dismissedResult: cancelledResult)
             let alert = UIAlertController(title: title, message: message, preferredStyle: UIAlertController.Style.alert)
 
             alert.addTextField { (textField) in
@@ -76,14 +84,11 @@ public class DialogPlugin: CAPPlugin, CAPBridgedPlugin {
             }
 
             alert.addAction(UIAlertAction(title: cancelButtonTitle, style: UIAlertAction.Style.default, handler: { (_) in
-                call.resolve([
-                    "value": "",
-                    "cancelled": true
-                ])
+                pendingCall.resolve(cancelledResult)
             }))
-            alert.addAction(UIAlertAction(title: okButtonTitle, style: UIAlertAction.Style.default, handler: { (_) in
-                let textField = alert.textFields?[0]
-                call.resolve([
+            alert.addAction(UIAlertAction(title: okButtonTitle, style: UIAlertAction.Style.default, handler: { [weak alert] (_) in
+                let textField = alert?.textFields?[0]
+                pendingCall.resolve([
                     "value": textField?.text ?? "",
                     "cancelled": false
                 ])
@@ -91,5 +96,24 @@ public class DialogPlugin: CAPPlugin, CAPBridgedPlugin {
 
             self?.bridge?.viewController?.present(alert, animated: true, completion: nil)
         }
+    }
+}
+
+private class PendingDialogCall {
+    private var call: CAPPluginCall?
+    private let dismissedResult: PluginCallResultData
+
+    init(call: CAPPluginCall, dismissedResult: PluginCallResultData) {
+        self.call = call
+        self.dismissedResult = dismissedResult
+    }
+
+    func resolve(_ data: PluginCallResultData) {
+        call?.resolve(data)
+        call = nil
+    }
+
+    deinit {
+        call?.resolve(dismissedResult)
     }
 }
