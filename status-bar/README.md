@@ -20,7 +20,7 @@ These options relied on the ability to opt out of Android’s **edge-to-edge** s
 
 In **Android 15 (API level 35)**, it was still possible to opt out of this enforced behavior by setting the `windowOptOutEdgeToEdgeEnforcement` property in the application layout file.
 Without that property, the application assumed `overlaysWebView` as always `true`.
-See more details in the Android documentation: [https://developer.android.com/reference/android/R.attr#windowOptOutEdgeToEdgeEnforcement](https://developer.android.com.reference/android/R.attr#windowOptOutEdgeToEdgeEnforcement)
+See more details in the Android documentation: [https://developer.android.com/reference/android/R.attr#windowOptOutEdgeToEdgeEnforcement](https://developer.android.com/reference/android/R.attr#windowOptOutEdgeToEdgeEnforcement)
 
 Starting with **Android 16**, this opt-out is **no longer available**, and the behavior is enforced by the system.  
 As a result, the `overlaysWebView` and `backgroundColor` configuration options no longer have any effect.
