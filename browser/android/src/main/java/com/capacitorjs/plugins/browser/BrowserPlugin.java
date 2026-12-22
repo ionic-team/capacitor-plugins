@@ -72,9 +72,11 @@ public class BrowserPlugin extends Plugin {
                 activity.open(implementation, url, finalToolbarColor);
                 browserControllerActivityInstance = activity;
                 call.resolve();
-            } catch (ActivityNotFoundException ex) {
+            } catch (ActivityNotFoundException | SecurityException ex) {
                 Logger.error(getLogTag(), ex.getLocalizedMessage(), null);
                 call.reject("Unable to display URL");
+                // Nothing was opened on top of the translucent controller, so it would keep blocking the app.
+                activity.finish();
             }
         });
     }
