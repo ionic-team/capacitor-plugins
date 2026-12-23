@@ -3,6 +3,7 @@ package com.capacitorjs.plugins.browser;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
+import androidx.activity.result.contract.ActivityResultContracts;
 import com.getcapacitor.Logger;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -28,6 +29,13 @@ public class BrowserPlugin extends Plugin {
     public void load() {
         implementation = new Browser(getContext());
         implementation.setBrowserEventListener(this::onBrowserEvent);
+        // Registered on the app's own activity, which outlives the controller, so the
+        // result still arrives when a minimized Custom Tab is closed later.
+        implementation.setCustomTabLauncher(
+            bridge.registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), (result) ->
+                implementation.notifyBrowserFinished()
+            )
+        );
     }
 
     @PluginMethod
