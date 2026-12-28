@@ -70,12 +70,13 @@ public class BrowserPlugin extends Plugin {
         setBrowserControllerListener((activity) -> {
             try {
                 activity.open(implementation, url, finalToolbarColor);
-                browserControllerActivityInstance = activity;
-                call.resolve();
-            } catch (ActivityNotFoundException ex) {
-                Logger.error(getLogTag(), ex.getLocalizedMessage(), null);
-                call.reject("Unable to display URL");
+            } catch (ActivityNotFoundException | SecurityException ex) {
+                activity.finish();
+                call.reject("Unable to display URL", "BROWSER_LAUNCH_FAILED");
+                return;
             }
+            browserControllerActivityInstance = activity;
+            call.resolve();
         });
     }
 
