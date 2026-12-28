@@ -141,7 +141,12 @@ public class Browser {
         if (null == customTabPackageName) {
             customTabPackageName = FALLBACK_CUSTOM_TAB_PACKAGE_NAME;
         }
-        return CustomTabsClient.bindCustomTabsService(context, customTabPackageName, connection);
+        try {
+            return CustomTabsClient.bindCustomTabsService(context, customTabPackageName, connection);
+        } catch (SecurityException ex) {
+            // Android still requires unbindService() on pause after a denied bind.
+            return false;
+        }
     }
 
     /**
