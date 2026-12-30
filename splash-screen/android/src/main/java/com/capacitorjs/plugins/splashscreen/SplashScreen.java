@@ -14,6 +14,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
 import android.os.Build;
 import android.os.Handler;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -70,8 +71,10 @@ public class SplashScreen {
         // Method can fail if styles are incorrectly set...
         // If it fails, log error & fallback to old method
         try {
-            showWithAndroid12API(activity, settings);
-            return;
+            if (canUseAndroid12API(activity)) {
+                showWithAndroid12API(activity, settings);
+                return;
+            }
         } catch (Exception e) {
             Logger.warn("Android 12 Splash API failed... using previous method.");
             this.onPreDrawListener = null;
@@ -83,6 +86,19 @@ public class SplashScreen {
         } else {
             show(activity, settings, null, true);
         }
+    }
+
+    /**
+     * Below Android 12 the compat library only works if the launch theme extends Theme.SplashScreen.
+     * Without it the library can't show a splash, but still stops the activity from drawing.
+     *
+     * @param activity
+     */
+    private boolean canUseAndroid12API(final AppCompatActivity activity) {
+        return (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ||
+            activity.getTheme().resolveAttribute(androidx.core.splashscreen.R.attr.splashScreenIconSize, new TypedValue(), true)
+        );
     }
 
     /**
