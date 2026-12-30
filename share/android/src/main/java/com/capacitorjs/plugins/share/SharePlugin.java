@@ -32,6 +32,8 @@ public class SharePlugin extends Plugin {
     private boolean isPresenting = false;
     private ComponentName chosenComponent;
     private String expectedNonce;
+    private PluginCall presentingCall;
+    private boolean receivedShareIntent = false;
 
     @Override
     public void load() {
@@ -57,6 +59,7 @@ public class SharePlugin extends Plugin {
                 if (component != null) {
                     chosenComponent = component;
                     expectedNonce = null;
+                    finishIfSharedToSelf();
                 }
             }
         };
@@ -78,12 +81,49 @@ public class SharePlugin extends Plugin {
         if (result.getResultCode() == Activity.RESULT_CANCELED && !stopped) {
             call.reject("Share canceled");
         } else {
-            JSObject callResult = new JSObject();
-            callResult.put("activityType", chosenComponent != null ? chosenComponent.getPackageName() : "");
-            call.resolve(callResult);
+            resolveShare(call);
         }
+        endPresenting();
+    }
+
+    @Override
+    protected void handleOnNewIntent(Intent intent) {
+        super.handleOnNewIntent(intent);
+        if (isPresenting && (Intent.ACTION_SEND.equals(intent.getAction()) || Intent.ACTION_SEND_MULTIPLE.equals(intent.getAction()))) {
+            receivedShareIntent = true;
+            finishIfSharedToSelf();
+        }
+    }
+
+    /**
+     * When the user picks this same app and its activity is reused (e.g. launchMode singleTask), Android delivers the
+     * shared content to onNewIntent and never delivers the activity result, so the call has to be finished here.
+     * The new intent and the chosen component can arrive in any order, and both are needed: another app can also send
+     * content to this one while the share sheet is open.
+     */
+    private void finishIfSharedToSelf() {
+        if (
+            presentingCall != null &&
+            receivedShareIntent &&
+            chosenComponent != null &&
+            getContext().getPackageName().equals(chosenComponent.getPackageName())
+        ) {
+            resolveShare(presentingCall);
+            endPresenting();
+        }
+    }
+
+    private void resolveShare(PluginCall call) {
+        JSObject callResult = new JSObject();
+        callResult.put("activityType", chosenComponent != null ? chosenComponent.getPackageName() : "");
+        call.resolve(callResult);
+    }
+
+    private void endPresenting() {
         isPresenting = false;
         expectedNonce = null;
+        presentingCall = null;
+        receivedShareIntent = false;
     }
 
     @PluginMethod
@@ -157,6 +197,8 @@ public class SharePlugin extends Plugin {
             chosenComponent = null;
             chooser.addCategory(Intent.CATEGORY_DEFAULT);
             stopped = false;
+            receivedShareIntent = false;
+            presentingCall = call;
             isPresenting = true;
             startActivityForResult(call, chooser, "activityResult");
         } else {
