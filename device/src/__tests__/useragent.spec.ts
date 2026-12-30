@@ -96,4 +96,48 @@ test('Edge', () => {
   }
 });
 
+const reducedAndroidUA =
+  'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';
+
+const getModel = async (userAgent: string, userAgentData?: any) => {
+  (global as any).window = { chrome: true };
+  (global as any).navigator = { userAgent, userAgentData };
+  return (await web.getInfo()).model;
+};
+
+test('Android model comes from Client Hints when available', async () => {
+  const requested: string[][] = [];
+  const model = await getModel(reducedAndroidUA, {
+    getHighEntropyValues: async (hints: string[]) => {
+      requested.push(hints);
+      return { model: 'Pixel 9' };
+    },
+  });
+
+  assert.is(model, 'Pixel 9');
+  assert.equal(requested, [['model']]);
+});
+
+test('Android model falls back to the user agent', async () => {
+  assert.is(await getModel(reducedAndroidUA), 'K');
+  assert.is(await getModel(reducedAndroidUA, {}), 'K');
+  assert.is(
+    await getModel(reducedAndroidUA, { getHighEntropyValues: () => Promise.reject(new Error('NotAllowedError')) }),
+    'K',
+  );
+  for (const hints of [undefined, {}, { model: '' }, { model: '  ' }, { model: 1 }]) {
+    assert.is(await getModel(reducedAndroidUA, { getHighEntropyValues: async () => hints }), 'K');
+  }
+});
+
+test('Client Hints are not used on other platforms', async () => {
+  const windowsUA =
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
+
+  assert.is(
+    await getModel(windowsUA, { getHighEntropyValues: async () => ({ model: 'Unexpected' }) }),
+    'Windows NT 10.0',
+  );
+});
+
 test.run();

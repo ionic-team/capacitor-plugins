@@ -37,9 +37,13 @@ export class DeviceWeb extends WebPlugin implements DevicePlugin {
 
     const ua = navigator.userAgent;
     const uaFields = this.parseUa(ua);
+    let model = uaFields.model;
+    if (uaFields.operatingSystem === 'android') {
+      model = (await this.getClientHintsModel()) || model;
+    }
 
     return {
-      model: uaFields.model,
+      model,
       platform: 'web' as const,
       operatingSystem: uaFields.operatingSystem,
       osVersion: uaFields.osVersion,
@@ -77,6 +81,20 @@ export class DeviceWeb extends WebPlugin implements DevicePlugin {
     return {
       value: navigator.language,
     };
+  }
+
+  /**
+   * Chromium reduces the user agent on Android, where the model is always "K".
+   * The real model is only available from User-Agent Client Hints.
+   */
+  private async getClientHintsModel(): Promise<string | undefined> {
+    try {
+      const { model } = await (navigator as any).userAgentData.getHighEntropyValues(['model']);
+      return typeof model === 'string' ? model.trim() : undefined;
+    } catch {
+      // Not supported, or refused by the browser
+      return undefined;
+    }
   }
 
   parseUa(ua: string): any {
