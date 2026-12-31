@@ -81,7 +81,7 @@ public class AppPlugin: CAPPlugin, CAPBridgedPlugin {
         return [
             "url": url.absoluteString ?? "",
             "iosSourceApplication": options[UIApplication.OpenURLOptionsKey.sourceApplication.rawValue] as? String ?? "",
-            "iosOpenInPlace": options[UIApplication.OpenURLOptionsKey.openInPlace.rawValue] as? String ?? ""
+            "iosOpenInPlace": options[UIApplication.OpenURLOptionsKey.openInPlace.rawValue] as? Bool ?? false
         ]
     }
 
